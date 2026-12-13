@@ -40,7 +40,12 @@ textarea:focus {
 html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 button { touch-action: manipulation; }
 
-html, body, #root { max-width: 100%; overflow-x: hidden; }
+/* Rolagem da página pelo próprio documento (no navegador do celular, overflow em html+body travava a rolagem) */
+html, body, #root { max-width: 100%; }
+#root { overflow-x: clip; }
 img, svg { max-width: 100%; }
 @keyframes slideFromRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes slideFromLeft  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+/* iPhone: campos com fonte < 16px dão zoom ao tocar */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }

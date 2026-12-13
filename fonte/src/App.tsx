@@ -312,6 +312,18 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
     return () => { sub.then(h => h.remove()) }
   }, [drawer, view])
 
+  // Navegador: o botão "voltar" do celular fecha o menu / volta para Avaliar em vez de sair do site
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return
+    const onPop = () => { setDrawer(false); setView('evaluate') }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return
+    if ((drawer || view !== 'evaluate') && !history.state?.medeval) history.pushState({ medeval: true }, '')
+  }, [drawer, view])
+
   // App aberto por dias em segundo plano: ao virar o dia, a data de presença (e o fim do
   // período do relatório) acompanham "hoje" — só se ainda estavam em "hoje" antes.
   const todayRef = useRef(toDateInputValue(new Date()))
@@ -341,8 +353,10 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
     const target = mates[mateIndex + delta]
     if (!target) return
     setSwipeDir(delta === 1 ? 'next' : 'prev'); setSelected(target.id)
-    document.querySelector('main')?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
   }
+  // Ao trocar de aba ou de aluno, volta ao topo da página
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [view, selectedId])
   const onTouchStart = (e: React.TouchEvent) => {
     if ((e.target as HTMLElement).closest('textarea,input,select')) { touchStart.current = null; return }
     const p = e.touches[0]; touchStart.current = { x: p.clientX, y: p.clientY }
@@ -984,7 +998,7 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Inter, system-ui, sans-serif', backgroundColor: BG, color: TEXT }}>
+    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', fontFamily: 'Inter, system-ui, sans-serif', backgroundColor: BG, color: TEXT }}>
 
       {/* ── Header ── */}
       <header style={{
@@ -1052,9 +1066,10 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
         <div style={{
           position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 70,
           width: 280, backgroundColor: WHITE, display: 'flex', flexDirection: 'column',
-          boxShadow: '4px 0 24px rgba(0,0,0,0.15)',
+          boxShadow: drawer ? '4px 0 24px rgba(0,0,0,0.15)' : 'none',
+          visibility: drawer ? 'visible' : 'hidden',
+          transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1), visibility 0.28s',
           transform: drawer ? 'translateX(0)' : 'translateX(-100%)',
-          transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
         }}>
           <div style={{ backgroundColor: NAVY, color: WHITE, display: 'flex', alignItems: 'flex-end', padding: '0 16px', gap: 10, flexShrink: 0, paddingTop: 'env(safe-area-inset-top, 0px)', minHeight: 'calc(56px + env(safe-area-inset-top, 0px))' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', height: 56 }}>
@@ -1068,17 +1083,17 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
       </>
 
       {/* ── Main layout ── */}
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', height: 'calc(100vh - 56px - env(safe-area-inset-top, 0px))' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start' }}>
 
         {/* Desktop sidebar */}
         {!isMobile && view === 'evaluate' && (
-          <aside style={{ width: 264, flexShrink: 0, backgroundColor: WHITE, borderRight: `1px solid ${BORDER}`, display: 'flex', flexDirection: 'column' }}>
+          <aside style={{ width: 264, flexShrink: 0, backgroundColor: WHITE, borderRight: `1px solid ${BORDER}`, display: 'flex', flexDirection: 'column', position: 'sticky', top: 'calc(56px + env(safe-area-inset-top, 0px))', height: 'calc(100dvh - 56px - env(safe-area-inset-top, 0px))' }}>
             <StudentList />
           </aside>
         )}
 
         {/* Content area */}
-        <main style={{ flex: 1, overflowY: 'auto' }}>
+        <main style={{ flex: 1, minWidth: 0 }}>
 
           {/* ════ EVALUATE ════ */}
           {view === 'evaluate' && student && (
@@ -1931,7 +1946,7 @@ function AuthScreen({ users, onLogin, onRegister }: {
   const field = { ...inputStyle(), width: '100%', marginBottom: 12 } as React.CSSProperties
   const label = { display: 'block', fontSize: 12, fontWeight: 600, color: MUTED, marginBottom: 5 } as React.CSSProperties
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div style={{ minHeight: '100dvh', backgroundColor: BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ width: '100%', maxWidth: 380, backgroundColor: WHITE, border: `1.5px solid ${BORDER}`, borderRadius: 18, padding: 24, boxShadow: '0 8px 30px rgba(89,90,148,0.12)' }}>
         <div style={{ fontFamily: 'DM Serif Display, Georgia, serif', fontSize: 30, color: NAVY, marginBottom: 2 }}>MedEval</div>
         <div style={{ fontSize: 13, color: MUTED, marginBottom: 20 }}>
