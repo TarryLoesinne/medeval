@@ -5,6 +5,7 @@ import { App as CapApp } from '@capacitor/app'
 import { Filesystem, Directory } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { StatusBar, Style } from '@capacitor/status-bar'
+import Tutoriais from './Tutoriais'
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 // Paleta: #595A94 (índigo) · #9EB5E7 (azul claro) · #CD5E2A (laranja) · #E49F65 (areia)
@@ -37,7 +38,7 @@ type Skill   = { id: string; label: string; description: string }
 type Eval    = { ratings: Record<string, number>; comments: string; savedAt?: string }
 type Attendance = Record<number, Record<string, boolean>>
 type Activity = { id: string; name: string; description: string }
-type View    = 'evaluate' | 'report' | 'activities' | 'manage'
+type View    = 'evaluate' | 'report' | 'activities' | 'manage' | 'help'
 type MTab    = 'students' | 'criteria' | 'grades' | 'email' | 'account'
 type GradeField  = { id: string; name: string; skillIds: string[] }
 type GradeScheme = { id: string; name: string; max: 5 | 10; fields: GradeField[] }
@@ -169,6 +170,15 @@ function Initials({ text, active }: { text: string; active?: boolean }) {
     }}>
       {text}
     </div>
+  )
+}
+
+function BookIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7.5h8M8 11h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   )
 }
 
@@ -987,6 +997,9 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
           <button onClick={() => { setView('manage'); setDrawer(false) }} aria-label="Configurações" style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: `1.5px solid ${view === 'manage' ? NAVY : BORDER}`, backgroundColor: view === 'manage' ? '#EEF1FB' : WHITE, color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             <GearIcon /> Configurações
           </button>
+          <button onClick={() => { setView('help'); setDrawer(false) }} aria-label="Tutoriais" style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', marginTop: 8, borderRadius: 10, border: `1.5px solid ${view === 'help' ? NAVY : BORDER}`, backgroundColor: view === 'help' ? '#EEF1FB' : WHITE, color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            <BookIcon /> Tutoriais
+          </button>
         </div>
       </>
     )
@@ -1525,6 +1538,8 @@ function Workspace({ user, onLogout, onChangePassword, onDeleteUser }: {
           )}
 
           {/* ════ MANAGE ════ */}
+          {view === 'help' && <Tutoriais isMobile={isMobile} />}
+
           {view === 'manage' && (
             <div style={{ padding: isMobile ? '24px 14px 80px' : '40px 40px 80px' }}>
               <div style={{ maxWidth: 680, margin: '0 auto' }}>
